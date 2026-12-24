@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="KapsoDotnet/KapsoDotnet.csproj" />
+  <Project Path="KapsoDotnet.DependencyInjection/KapsoDotnet.DependencyInjection.csproj" />
+  <Project Path="KapsoDotnet.Tests/KapsoDotnet.Tests.csproj" />
+</Solution>

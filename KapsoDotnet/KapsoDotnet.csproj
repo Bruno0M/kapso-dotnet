@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <Import Project="../Packaging.props" />
+
+  <PropertyGroup>
+    <PackageId>KapsoDotnet</PackageId>
+    <Description>Unofficial .NET client for the Kapso API (WhatsApp Cloud API and Platform). Not affiliated with or endorsed by Kapso.</Description>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="/" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="KapsoDotnet.DependencyInjection" />
+    <InternalsVisibleTo Include="KapsoDotnet.Tests" />
+  </ItemGroup>
+
+</Project>
