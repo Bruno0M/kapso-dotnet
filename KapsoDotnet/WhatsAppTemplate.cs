@@ -28,7 +28,14 @@ public sealed record WhatsAppTemplate(
     string LanguageCode,
     IReadOnlyList<TemplateParameter>? Parameters = null,
     string? ButtonUrlParameter = null,
-    string? QuickReplyPayload = null);
+    string? QuickReplyPayload = null)
+{
+    /// <summary>
+    /// Values for a body with numbered variables (<c>{{1}}</c>, <c>{{2}}</c>), in order. This is the
+    /// format of Meta's authentication templates. Can't be combined with <see cref="Parameters"/>.
+    /// </summary>
+    public IReadOnlyList<string>? PositionalParameters { get; init; }
+}
 
 /// <summary>
 /// A single named parameter substituted into a template's body component.
