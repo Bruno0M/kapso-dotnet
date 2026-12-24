@@ -133,6 +133,50 @@ public sealed class MessagesResourceTests
     }
 
     [Fact]
+    public async Task SendTemplateAsync_with_positional_parameters_sends_the_copy_code_JSON_from_the_docs()
+    {
+        var handler = StubHandler.Json(HttpStatusCode.OK, """{"messages":[{"id":"wamid.1"}]}""");
+        using var client = CreateClient(handler);
+
+        var template = new WhatsAppTemplate("verification_code", "en_US", ButtonUrlParameter: "123456")
+        {
+            PositionalParameters = ["123456"],
+        };
+
+        await client.Messages.SendTemplateAsync("123456", "5511999999999", template);
+
+        Assert.Equal(
+            """{"messaging_product":"whatsapp","to":"5511999999999","type":"template","template":{"name":"verification_code","language":{"code":"en_US"},"components":[{"type":"body","parameters":[{"type":"text","text":"123456"}]},{"type":"button","sub_type":"url","index":"0","parameters":[{"type":"text","text":"123456"}]}]}}""",
+            handler.LastRequestBody);
+    }
+
+    [Fact]
+    public async Task SendTemplateAsync_keeps_the_order_of_positional_parameters()
+    {
+        var handler = StubHandler.Json(HttpStatusCode.OK, """{"messages":[{"id":"wamid.1"}]}""");
+        using var client = CreateClient(handler);
+
+        var template = new WhatsAppTemplate("order_update", "en_US") { PositionalParameters = ["Ana", "42"] };
+
+        await client.Messages.SendTemplateAsync("123456", "5511999999999", template);
+
+        Assert.Contains(
+            """[{"type":"body","parameters":[{"type":"text","text":"Ana"},{"type":"text","text":"42"}]}]""",
+            handler.LastRequestBody);
+    }
+
+    [Fact]
+    public async Task SendTemplateAsync_with_named_and_positional_parameters_throws()
+    {
+        using var client = CreateClient(StubHandler.Json(HttpStatusCode.OK, "{}"));
+
+        var template = new WhatsAppTemplate("t", "en_US", [new TemplateParameter("name", "Ana")]) { PositionalParameters = ["Ana"] };
+
+        await Assert.ThrowsAsync<ArgumentException>(
+            () => client.Messages.SendTemplateAsync("123456", "5511999999999", template));
+    }
+
+    [Fact]
     public async Task SendTemplateAsync_without_parameters_sends_no_components()
     {
         var handler = StubHandler.Json(HttpStatusCode.OK, """{"messages":[{"id":"wamid.1"}]}""");

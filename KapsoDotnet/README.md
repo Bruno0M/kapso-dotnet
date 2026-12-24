@@ -41,6 +41,19 @@ var result = await client.Messages.SendTemplateAsync(phoneNumberId: "123456", to
 // result.MessageId is the wamid, for correlating a later status webhook.
 ```
 
+Templates with numbered variables (`{{1}}`) take `PositionalParameters` instead of `Parameters`.
+Authentication templates with a copy code button work this way: the code goes in the body and again
+in the button.
+
+```csharp
+var code = new WhatsAppTemplate(Name: "verification_code", LanguageCode: "en_US", ButtonUrlParameter: "123456")
+{
+    PositionalParameters = ["123456"],
+};
+
+await client.Messages.SendTemplateAsync(phoneNumberId: "123456", to: "5511999999999", code);
+```
+
 In a hosted app, register it through `IHttpClientFactory` with the companion package
 `KapsoDotnet.DependencyInjection`:
 

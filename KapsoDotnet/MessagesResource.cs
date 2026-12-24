@@ -112,6 +112,11 @@ public sealed class MessagesResource
             throw new ArgumentException("A template can't carry both a URL button and a quick reply at index 0.", nameof(template));
         }
 
+        if (template.Parameters is { Count: > 0 } && template.PositionalParameters is { Count: > 0 })
+        {
+            throw new ArgumentException("A template's body takes either named or positional parameters, not both.", nameof(template));
+        }
+
         return SendAsync(
             phoneNumberId,
             new SendMessageRequestEnvelope(MessagingProduct, to, TemplateMessageType, Template: BuildTemplateEnvelope(template)),
@@ -149,6 +154,18 @@ public sealed class MessagesResource
                 Index: null,
                 Parameters: parameters
                     .Select(static p => new TemplateParameterEnvelope(TextParameterType, p.Name, p.Text))
+                    .ToArray()));
+        }
+
+        if (template.PositionalParameters is { Count: > 0 } positionalParameters)
+        {
+            components ??= [];
+            components.Add(new TemplateComponentEnvelope(
+                BodyComponentType,
+                SubType: null,
+                Index: null,
+                Parameters: positionalParameters
+                    .Select(static text => new TemplateParameterEnvelope(TextParameterType, ParameterName: null, text))
                     .ToArray()));
         }
 
